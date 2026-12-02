@@ -18,7 +18,7 @@ Estado: decisiones base confirmadas. El usuario aceptó Android como primera pla
 | Cobertura | Bolivia con filtros por ciudad; participantes de la beta concentrados en una ciudad piloto |
 | Modelo de ingresos inicial | Publicación gratuita durante la beta |
 | Categorías iniciales | Tecnología, hogar, ropa y accesorios, deportes, libros y estudio, juegos y pasatiempos |
-| Primera prueba | Entre 5 y 10 participantes para evaluar publicación, búsqueda y contacto sin ayuda |
+| Primera prueba | Entre 5 y 10 participantes para evaluar la publicación, búsqueda y contacto sin ayuda |
 | Tecnología de la aplicación | Flutter y Dart |
 | Entorno de desarrollo | VS Code |
 | Prioridad de implementación | Código comprensible con comentarios explicativos en español |
@@ -28,7 +28,7 @@ Estado: decisiones base confirmadas. El usuario aceptó Android como primera pla
 
 Permitir que compradores y vendedores completen el recorrido de publicación, descubrimiento y contacto. El MVP es la primera versión que reúne las funciones necesarias para validar ese recorrido con usuarios reales.
 
-La hipótesis a validar es que los usuarios encuentran productos de su interés y contactan a sus vendedores. Una conversación iniciada indica interés; no demuestra por sí sola que se haya realizado una venta.
+La hipótesis a validar es que los usuarios encuentran productos de acuerdo a su interés y contactan a sus vendedores. Una conversación iniciada indica interés; no demuestra por sí sola que se haya realizado una venta.
 
 ## Decisiones de producto pendientes
 
