@@ -1,0 +1,25 @@
+name: tradeflux
+description: "Marketplace de productos nuevos y usados para Bolivia."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Comparte los datos de ejemplo entre las cinco secciones.
+  flutter_riverpod: ^3.5.0
+  # Conserva la navegación independiente de cada pestaña.
+  go_router: ^18.1.5
+  # Incluye los controles Material y sus traducciones al español.
+  material_ui: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
