@@ -15,11 +15,15 @@ dependencies:
   go_router: ^18.1.5
   # Incluye los controles Material y sus traducciones al español.
   material_ui: ^1.1.0
+  # Versión fija: los cambios en sesiones y enlaces se revisan antes de actualizar.
+  supabase_flutter: 2.18.3
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  # Intercepta HTTP en las pruebas del adaptador; nunca envía correos reales.
+  http: 1.6.0
 
 flutter:
   uses-material-design: true

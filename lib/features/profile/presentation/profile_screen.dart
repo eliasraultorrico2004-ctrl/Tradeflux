@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/demo/demo_marketplace.dart';
 import '../../../core/widgets/preview_notice.dart';
+import '../../account/presentation/account_screen.dart';
 
 /// Perfil ficticio para revisar identidad pública y acceso a publicaciones.
 class ProfileScreen extends ConsumerWidget {
@@ -19,6 +20,8 @@ class ProfileScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            const AccountEntryCard(),
+            const SizedBox(height: 12),
             const PreviewNotice(
               text:
                   'Perfil de ejemplo. Podés editarlo para '

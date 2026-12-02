@@ -10,6 +10,7 @@ Las categorías iniciales son tecnología, hogar, ropa y accesorios, deportes, l
 
 - [Fase 0 de definición del producto](docs/fase-0.md): propuesta de alcance, usuarios, recorridos, criterios de aceptación y decisiones pendientes.
 - [Fase 1 de navegación y prototipo](docs/fase-1.md): pantallas implementadas, recorridos de prueba y límites de la vista previa.
+- [Fase 2 de cuentas y permisos](docs/fase-2.md): completada; registro, ingreso, recuperación y perfiles privados verificados.
 - [Instrucciones del proyecto](AGENTS.md): prioridad de comentarios explicativos en español y pautas para las siguientes fases.
 
 ## Tecnología
@@ -18,7 +19,7 @@ La aplicación utiliza Flutter, Dart y los componentes Material de la plantilla 
 
 El catálogo inicial contiene seis publicaciones ficticias. Permite buscar por nombre o ciudad, filtrar por categoría, marcar favoritos, abrir el detalle e iniciar un chat de ejemplo. El formulario Publicar permite guardar una vista previa con una ilustración local; el perfil permite editar una identidad ficticia y consultar esas publicaciones.
 
-Los cambios se conservan durante la sesión y se reinician al cerrar o reiniciar la aplicación. Las ilustraciones y las conversaciones están identificadas como ejemplos. Las cuentas, las fotos reales, la persistencia y la comunicación entre usuarios corresponden a las siguientes etapas del plan de backend.
+Los cambios del prototipo se conservan durante la sesión y se reinician al cerrar o reiniciar la aplicación, o al cambiar de cuenta. Las ilustraciones y las conversaciones están identificadas como ejemplos. Desde Perfil → Cuenta de Tradeflux se accede a las cuentas conectadas a Supabase y al perfil privado persistente de la fase 2. El usuario configuró la redirección de correo y confirmó en el emulador los recorridos completos de registro, perfil, sesión y recuperación. Las fotos reales, las publicaciones persistentes y la comunicación entre usuarios corresponden a las siguientes etapas.
 
 ## Estructura del código
 
@@ -27,6 +28,8 @@ Los cambios se conservan durante la sesión y se reinician al cerrar o reiniciar
 - `lib/navigation/`: rutas y barra de las cinco secciones, con navegación independiente por pestaña.
 - `lib/core/demo/`: estado inmutable y acciones de la sesión de ejemplo.
 - `lib/core/money.dart`: conversión y formato de precios en centavos.
+- `lib/features/account/`: autenticación, validaciones y perfiles privados con Supabase; comentarios explicativos en español.
+- `supabase/migrations/` y `supabase/tests/`: esquema aplicado y prueba transaccional de permisos.
 - `lib/features/catalog/domain/`: modelo de producto y categorías.
 - `lib/features/catalog/data/`: publicaciones de ejemplo.
 - `lib/features/catalog/presentation/`: catálogo, detalle e ilustraciones locales.
@@ -78,7 +81,7 @@ flutter analyze
 flutter test
 ```
 
-El primer comando revisa errores y recomendaciones del analizador. Las diez pruebas cubren filtros, detalle, favoritos compartidos, conservación del borrador, validación y guardado local, perfil editable, chat con teclado abierto, pantalla pequeña, letra grande y precios con centavos. Para reducir la carga de memoria se pueden ejecutar con `flutter test --concurrency=1`.
+El primer comando revisa errores y recomendaciones del analizador. Las 24 pruebas cubren el prototipo, cuentas, rutas protegidas, aislamiento entre titulares, configuración y solicitudes del adaptador Supabase. Las pruebas de cuentas interceptan la red y no envían correos. Para reducir la carga de memoria se pueden ejecutar con `flutter test --concurrency=1`.
 
 ### Estado de verificación
 

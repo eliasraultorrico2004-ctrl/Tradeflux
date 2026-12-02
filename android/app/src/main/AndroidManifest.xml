@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Las cuentas necesitan conexión también fuera de las compilaciones debug. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:label="Tradeflux"
         android:name="${applicationName}"
@@ -23,6 +25,15 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <!-- Supabase/app_links intercambia el código PKCE; el router no debe
+                 interpretar el mismo enlace una segunda vez. -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="bo.tradeflux.app" android:host="auth" android:path="/callback" />
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

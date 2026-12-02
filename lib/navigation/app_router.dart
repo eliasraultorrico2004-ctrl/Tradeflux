@@ -3,6 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/widgets/empty_state.dart';
+import '../features/account/application/account_providers.dart';
+import '../features/account/presentation/account_screen.dart';
+import '../features/account/presentation/auth_screen.dart';
 import '../features/catalog/presentation/catalog_screen.dart';
 import '../features/catalog/presentation/product_detail_screen.dart';
 import '../features/favorites/presentation/favorites_screen.dart';
@@ -16,10 +19,68 @@ import 'app_shell.dart';
 /// El router no observa el catálogo: debe conservarse cuando cambia un favorito,
 /// se guarda un producto o se envía un mensaje. Las pantallas observan sus datos.
 final appRouterProvider = Provider<GoRouter>((ref) {
+  // Solo un cambio de titular reconstruye los navegadores y sus formularios.
+  // Renovar el token o cambiar de favorito conserva la navegación existente.
+  final userId = ref.watch(
+    accountSessionProvider.select((session) => session?.userId),
+  );
+  final refresh = ValueNotifier<int>(0);
+  ref.listen(accountSessionProvider, (_, _) => refresh.value++);
+  ref.onDispose(refresh.dispose);
   final router = GoRouter(
-    initialLocation: '/home',
+    initialLocation: userId == null ? '/home' : '/account',
+    refreshListenable: refresh,
+    redirect: (_, state) {
+      final session = ref.read(accountSessionProvider);
+      final path = state.uri.path;
+      // El cliente mejora la navegación, pero los permisos reales se imponen
+      // también con RLS. Escribir /account a mano nunca elude esta comprobación.
+      if (session?.recoveringPassword ?? false) {
+        return path == '/auth/password' ? null : '/auth/password';
+      }
+      if (session == null && (path == '/account' || path == '/auth/password')) {
+        return '/auth/login';
+      }
+      if (session != null &&
+          path.startsWith('/auth/') &&
+          path != '/auth/password') {
+        return '/account';
+      }
+      return null;
+    },
     routes: [
       GoRoute(path: '/', redirect: (_, _) => '/home'),
+      GoRoute(
+        path: '/auth/login',
+        builder: (_, _) =>
+            const AuthScreen(key: ValueKey('login'), mode: AuthFormMode.signIn),
+      ),
+      GoRoute(
+        path: '/auth/register',
+        builder: (_, _) => const AuthScreen(
+          key: ValueKey('register'),
+          mode: AuthFormMode.signUp,
+        ),
+      ),
+      GoRoute(
+        path: '/auth/forgot',
+        builder: (_, _) => const AuthScreen(
+          key: ValueKey('forgot'),
+          mode: AuthFormMode.forgotPassword,
+        ),
+      ),
+      GoRoute(
+        path: '/auth/password',
+        builder: (_, _) => const AuthScreen(
+          key: ValueKey('password'),
+          mode: AuthFormMode.updatePassword,
+        ),
+      ),
+      GoRoute(
+        path: '/account',
+        builder: (_, _) =>
+            AccountScreen(key: ValueKey(userId), userId: userId ?? ''),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(navigationShell: shell),
         branches: [

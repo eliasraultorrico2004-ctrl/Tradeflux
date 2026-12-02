@@ -2,22 +2,39 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'navigation/app_router.dart';
+import 'core/demo/demo_marketplace.dart';
+import 'features/account/application/account_providers.dart';
+import 'features/account/domain/account_repository.dart';
 
 /// Configura el idioma y la identidad visual compartida de la aplicación.
 class TradefluxApp extends StatelessWidget {
-  const TradefluxApp({super.key});
+  const TradefluxApp({
+    this.accountRepository = const UnavailableAccountRepository(),
+    super.key,
+  });
+  final AccountRepository accountRepository;
 
   @override
-  Widget build(BuildContext context) =>
-      const ProviderScope(child: _TradefluxRoot());
+  Widget build(BuildContext context) => ProviderScope(
+    overrides: [accountRepositoryProvider.overrideWithValue(accountRepository)],
+    child: const _TradefluxRoot(),
+  );
 }
 
-/// Un único ámbito de Riverpod mantiene la sesión de ejemplo entre rutas.
+/// Un único ámbito mantiene los ejemplos y la cuenta en proveedores distintos.
 class _TradefluxRoot extends ConsumerWidget {
   const _TradefluxRoot();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(accountSessionProvider.select((session) => session?.userId), (
+      previous,
+      next,
+    ) {
+      // Un cambio de titular descarta favoritos, mensajes y borradores locales.
+      // Así otra persona que use el dispositivo no hereda la sesión de ejemplo.
+      if (previous != next) ref.invalidate(demoMarketplaceProvider);
+    });
     final colors = ColorScheme.fromSeed(seedColor: const Color(0xFF006A60));
 
     return MaterialApp.router(

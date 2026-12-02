@@ -50,8 +50,9 @@ Los controladores de texto se liberan al cerrar sus pantallas. El formulario usa
 
 - Revisar el diseño y los campos con el usuario.
 - Concretar las reglas pendientes de la fase 0 y la ciudad piloto antes de la beta.
-- Incorporar registro, acceso, recuperación de cuenta y permisos en la fase 2.
 - Reemplazar los ejemplos por publicaciones persistentes y carga real de fotografías en la fase correspondiente.
 - Conectar conversaciones privadas y notificaciones cuando existan cuentas reales y sus reglas de acceso.
 
 La vista previa no crea cuentas ni publica productos para otras personas. Los mensajes no salen del dispositivo y las ilustraciones no son fotografías subidas por el usuario.
+
+La configuración de correo y los recorridos de cuentas se completaron y verificaron posteriormente en la [fase 2](fase-2.md).
