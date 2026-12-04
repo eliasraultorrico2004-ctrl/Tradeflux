@@ -30,8 +30,10 @@ class AccountFailure implements Exception {
 abstract class AccountRepository {
   /// Indica que existe una configuración de cuentas, no que haya conexión.
   bool get available;
+
   /// Instantánea local del SDK; el servidor valida el token en cada operación.
   AccountSession? get currentSession;
+
   /// Cambios de identidad, cierre y recuperación. El consumidor debe atender
   /// los errores de red del stream para evitar excepciones sin manejar.
   Stream<AccountSession?> get sessions;
@@ -42,18 +44,22 @@ abstract class AccountRepository {
   /// Devuelve true si hace falta confirmar el correo. Crear un usuario sin
   /// recibir una sesión no concede acceso a las pantallas privadas.
   Future<bool> signUp(String email, String password);
+
   /// Solicita el correo de recuperación. La interfaz da la misma respuesta
   /// positiva exista o no una cuenta asociada, para proteger su privacidad.
   Future<void> requestPasswordReset(String email);
+
   /// Requiere una sesión válida. Solo un guardado exitoso abandona el modo de
   /// recuperación; un error permite corregir y volver a intentar.
   Future<void> updatePassword(String password);
+
   /// Cierra únicamente este dispositivo; no revoca las demás sesiones del titular.
   Future<void> signOut();
 
   /// Solo consulta y modifica el perfil de la sesión actual. El servidor vuelve
   /// a comprobar esa propiedad mediante RLS aunque alguien altere el cliente.
   Future<AccountProfile> loadProfile();
+
   /// Guarda nombre y ciudad validados, sin permitir elegir otro propietario.
   Future<void> saveProfile(AccountProfile profile);
 }

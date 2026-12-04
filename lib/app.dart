@@ -5,18 +5,33 @@ import 'navigation/app_router.dart';
 import 'core/demo/demo_marketplace.dart';
 import 'features/account/application/account_providers.dart';
 import 'features/account/domain/account_repository.dart';
+import 'features/listings/domain/listing_repository.dart';
+import 'features/listings/application/listing_providers.dart';
+import 'features/listings/data/listing_photo_picker.dart';
 
 /// Configura el idioma y la identidad visual compartida de la aplicación.
 class TradefluxApp extends StatelessWidget {
   const TradefluxApp({
     this.accountRepository = const UnavailableAccountRepository(),
+    this.listingRepository,
+    this.photoPicker,
+    this.lostPhotoSelection = false,
     super.key,
   });
   final AccountRepository accountRepository;
+  final ListingRepository? listingRepository;
+  final ListingPhotoPicker? photoPicker;
+  final bool lostPhotoSelection;
 
   @override
   Widget build(BuildContext context) => ProviderScope(
-    overrides: [accountRepositoryProvider.overrideWithValue(accountRepository)],
+    overrides: [
+      accountRepositoryProvider.overrideWithValue(accountRepository),
+      listingRepositoryProvider.overrideWithValue(listingRepository),
+      if (photoPicker != null)
+        listingPhotoPickerProvider.overrideWithValue(photoPicker!),
+      lostPhotoSelectionProvider.overrideWithValue(lostPhotoSelection),
+    ],
     child: const _TradefluxRoot(),
   );
 }

@@ -1,7 +1,8 @@
 /// Convierte bolivianos escritos con punto o coma a centavos, sin usar double.
 /// Rechaza cero, negativos y más de dos decimales para no redondear un precio
 /// distinto del que escribió la persona.
-/// La vista previa admite hasta nueve dígitos en la parte entera.
+/// El límite técnico inicial admite hasta nueve dígitos en la parte entera,
+/// tanto en la vista previa como en las publicaciones persistentes.
 int? parseBolivianos(String value) {
   final normalized = value.trim().replaceAll(',', '.');
   if (!RegExp(r'^\d{1,9}(?:\.\d{1,2})?$').hasMatch(normalized)) return null;

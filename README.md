@@ -11,15 +11,16 @@ Las categorías iniciales son tecnología, hogar, ropa y accesorios, deportes, l
 - [Fase 0 de definición del producto](docs/fase-0.md): propuesta de alcance, usuarios, recorridos, criterios de aceptación y decisiones pendientes.
 - [Fase 1 de navegación y prototipo](docs/fase-1.md): pantallas implementadas, recorridos de prueba y límites de la vista previa.
 - [Fase 2 de cuentas y permisos](docs/fase-2.md): completada; registro, ingreso, recuperación y perfiles privados verificados.
+- [Fase 3 de publicaciones y fotografías](docs/fase-3.md): catálogo real, creación y edición, fotos, pausas y anuncios vendidos.
 - [Instrucciones del proyecto](AGENTS.md): prioridad de comentarios explicativos en español y pautas para las siguientes fases.
 
 ## Tecnología
 
 La aplicación utiliza Flutter, Dart y los componentes Material de la plantilla actual, Riverpod para el estado compartido y go_router para la navegación. Las pantallas están en español y el código contiene comentarios sobre sus responsabilidades y reglas.
 
-El catálogo inicial contiene seis publicaciones ficticias. Permite buscar por nombre o ciudad, filtrar por categoría, marcar favoritos, abrir el detalle e iniciar un chat de ejemplo. El formulario Publicar permite guardar una vista previa con una ilustración local; el perfil permite editar una identidad ficticia y consultar esas publicaciones.
+En el modo conectado a Supabase, el catálogo muestra publicaciones reales activas y permite filtrar por título, categoría, ciudad y precio, con paginación. Una cuenta puede publicar con fotos de galería, editar, pausar, reactivar o declarar vendido un anuncio. Los borradores y las fotos de anuncios pausados o vendidos solo están disponibles para su titular. Los límites iniciales son tres fotos de hasta 5 MB cada una.
 
-Los cambios del prototipo se conservan durante la sesión y se reinician al cerrar o reiniciar la aplicación, o al cambiar de cuenta. Las ilustraciones y las conversaciones están identificadas como ejemplos. Desde Perfil → Cuenta de Tradeflux se accede a las cuentas conectadas a Supabase y al perfil privado persistente de la fase 2. El usuario configuró la redirección de correo y confirmó en el emulador los recorridos completos de registro, perfil, sesión y recuperación. Las fotos reales, las publicaciones persistentes y la comunicación entre usuarios corresponden a las siguientes etapas.
+La configuración de demostración conserva los seis productos ficticios y los recorridos locales de la fase 1. Esos datos no se mezclan con el catálogo real. En el modo conectado, Favoritos y Mensajes indican que sus funciones persistentes se incorporarán en la próxima fase. Las cuentas y el perfil privado de la fase 2 siguen funcionando; el usuario ya verificó registro, sesión y recuperación.
 
 ## Estructura del código
 
@@ -29,6 +30,8 @@ Los cambios del prototipo se conservan durante la sesión y se reinician al cerr
 - `lib/core/demo/`: estado inmutable y acciones de la sesión de ejemplo.
 - `lib/core/money.dart`: conversión y formato de precios en centavos.
 - `lib/features/account/`: autenticación, validaciones y perfiles privados con Supabase; comentarios explicativos en español.
+- `lib/features/listings/domain/`, `data/` y `application/`: contratos, almacenamiento y estado de publicaciones reales.
+- `lib/features/listings/presentation/live_*`: catálogo real, fotos, formulario, detalle y gestión propia.
 - `supabase/migrations/` y `supabase/tests/`: esquema aplicado y prueba transaccional de permisos.
 - `lib/features/catalog/domain/`: modelo de producto y categorías.
 - `lib/features/catalog/data/`: publicaciones de ejemplo.
@@ -42,14 +45,14 @@ El identificador Android `com.example.tradeflux` es provisional para desarrollo 
 
 ## Cómo se probará la aplicación
 
-Se utilizará el emulador `Medium Phone` creado en Android Studio. Su perfil quedó configurado con gráficos SwiftShader, dos núcleos y arranque en frío. Esta configuración permitió mostrar la interfaz correctamente en este equipo. Iniciarlo desde Device Manager y esperar a que aparezca el escritorio de Android. En VS Code, abrir esta carpeta, seleccionar el emulador como dispositivo y ejecutar la configuración `Tradeflux (Android)` con F5.
+Se utiliza el emulador `Medium Phone` creado en Android Studio, configurado con SwiftShader, dos núcleos y arranque en frío. Iniciarlo desde Device Manager y esperar al escritorio de Android. En VS Code, seleccionar el emulador y ejecutar **Tradeflux (Android · Supabase)** con F5. La configuración **Tradeflux (Android · demostración)** conserva el prototipo local.
 
 Después de configurar Flutter y las herramientas de Android, estos comandos permitirán revisar el entorno y ejecutar la aplicación desde la raíz del proyecto:
 
 ```powershell
 flutter doctor
 flutter devices
-flutter run -d <id-del-dispositivo>
+flutter run -d <id-del-dispositivo> --dart-define-from-file=config/supabase.local.json
 ```
 
 Sustituir `<id-del-dispositivo>` por el identificador mostrado en `flutter devices`. En la comprobación del primer arranque, el emulador encendido se identificó como `emulator-5554`, por lo que el comando fue `flutter run -d emulator-5554`.
@@ -81,11 +84,11 @@ flutter analyze
 flutter test
 ```
 
-El primer comando revisa errores y recomendaciones del analizador. Las 24 pruebas cubren el prototipo, cuentas, rutas protegidas, aislamiento entre titulares, configuración y solicitudes del adaptador Supabase. Las pruebas de cuentas interceptan la red y no envían correos. Para reducir la carga de memoria se pueden ejecutar con `flutter test --concurrency=1`.
+El primer comando revisa errores y recomendaciones del analizador. Las 40 pruebas cubren el prototipo, cuentas, publicaciones, fotos, rutas protegidas, aislamiento entre titulares, reintentos y solicitudes de los adaptadores Supabase. Las pruebas interceptan la red y no envían correos ni suben archivos reales. Para reducir la carga de memoria se pueden ejecutar con `flutter test --concurrency=1`.
 
 ### Estado de verificación
 
-El análisis de Dart y las diez pruebas de la fase 1 pasaron. La compilación del APK de depuración también pasó con el límite de memoria actual de Gradle. Para el emulador de este equipo se verificó `flutter build apk --debug --target-platform android-x64 --no-pub`.
+El análisis de Dart y las 40 pruebas de las fases implementadas pasaron. El APK de la fase 3 se compiló e instaló con el límite de memoria actual de Gradle. Se verificaron selección y subida real de una imagen sintética, guardado, detalle, pausa y edición sin reactivar; la API de visitante ocultó el anuncio pausado y rechazó su fotografía. El anuncio técnico quedó pausado en Mis publicaciones. Para el emulador se utilizó `flutter build apk --debug --target-platform android-x64 --no-pub --dart-define-from-file=config/supabase.local.json`.
 
 Se instaló y abrió Tradeflux en el emulador Android. Se comprobaron catálogo, detalle, las cinco pestañas, el formulario con teclado abierto, la conservación del borrador al cambiar de pestaña, el perfil, Mensajes y el estado vacío de Favoritos. Las miniaturas se adaptan al tamaño de su contenedor.
 
@@ -97,6 +100,6 @@ En este equipo el perfil está en `%USERPROFILE%\.android\avd\Medium_Phone.avd\c
 
 La preparación requirió liberar espacio en C:. Mantener espacio disponible para las herramientas y los discos del emulador; en la comprobación posterior al arranque quedaban unos 10 GB libres.
 
-Para volver a ejecutar: abrir el emulador desde Android Studio, comprobar `flutter devices` y ejecutar `flutter run -d <id-del-dispositivo>`, o seleccionar el emulador en VS Code y presionar F5.
+Para volver a ejecutar: abrir el emulador desde Android Studio, comprobar `flutter devices` y ejecutar `flutter run -d <id-del-dispositivo> --dart-define-from-file=config/supabase.local.json`, o seleccionar el emulador y la configuración **Tradeflux (Android · Supabase)** en VS Code y presionar F5.
 
 Referencias: [configuración de Flutter](https://docs.flutter.dev/install), [ejecución desde VS Code](https://docs.flutter.dev/tools/vs-code) y [recarga de cambios](https://docs.flutter.dev/tools/hot-reload).

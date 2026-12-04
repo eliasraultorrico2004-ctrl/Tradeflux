@@ -17,6 +17,10 @@ dependencies:
   material_ui: ^1.1.0
   # Versión fija: los cambios en sesiones y enlaces se revisan antes de actualizar.
   supabase_flutter: 2.18.3
+  # Selector del sistema: la app solo recibe las fotografías elegidas.
+  image_picker: 1.2.4
+  # Identificadores estables permiten reintentar una subida sin duplicar anuncios.
+  uuid: 4.6.0
 
 dev_dependencies:
   flutter_test:

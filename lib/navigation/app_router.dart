@@ -15,10 +15,15 @@ import '../features/messages/presentation/chat_screen.dart';
 import '../features/messages/presentation/messages_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import 'app_shell.dart';
+import '../features/listings/application/listing_providers.dart';
+import '../features/listings/presentation/live_catalog_screen.dart';
+import '../features/listings/presentation/live_publish_screen.dart';
+import '../features/listings/presentation/live_listing_screens.dart';
 
 /// El router no observa el catálogo: debe conservarse cuando cambia un favorito,
 /// se guarda un producto o se envía un mensaje. Las pantallas observan sus datos.
 final appRouterProvider = Provider<GoRouter>((ref) {
+  final live = ref.watch(listingRepositoryProvider) != null;
   // Solo un cambio de titular reconstruye los navegadores y sus formularios.
   // Renovar el token o cambiar de favorito conserva la navegación existente.
   final userId = ref.watch(
@@ -28,7 +33,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   ref.listen(accountSessionProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
   final router = GoRouter(
-    initialLocation: userId == null ? '/home' : '/account',
+    initialLocation: live || userId == null ? '/home' : '/account',
     refreshListenable: refresh,
     redirect: (_, state) {
       final session = ref.read(accountSessionProvider);
@@ -39,6 +44,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return path == '/auth/password' ? null : '/auth/password';
       }
       if (session == null && (path == '/account' || path == '/auth/password')) {
+        return '/auth/login';
+      }
+      // El prototipo conserva sus recorridos locales. En el modo conectado,
+      // publicar, consultar borradores o editar requiere una cuenta válida.
+      if (live &&
+          session == null &&
+          (path == '/publish' ||
+              path == '/profile/listings' ||
+              (path.startsWith('/listings/') && path.endsWith('/edit')))) {
         return '/auth/login';
       }
       if (session != null &&
@@ -86,14 +100,23 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         branches: [
           StatefulShellBranch(
             routes: [
-              GoRoute(path: '/home', builder: (_, _) => const CatalogScreen()),
+              GoRoute(
+                path: '/home',
+                builder: (_, _) =>
+                    live ? const LiveCatalogScreen() : const CatalogScreen(),
+              ),
             ],
           ),
           StatefulShellBranch(
             routes: [
               GoRoute(
                 path: '/favorites',
-                builder: (_, _) => const FavoritesScreen(),
+                builder: (_, _) => live
+                    ? const UpcomingMarketplaceScreen(
+                        title: 'Favoritos',
+                        description: 'Los favoritos de tu cuenta se incorporarán en la próxima fase.',
+                      )
+                    : const FavoritesScreen(),
               ),
             ],
           ),
@@ -101,7 +124,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/publish',
-                builder: (_, _) => const PublishScreen(),
+                builder: (_, _) =>
+                    live ? const LivePublishScreen() : const PublishScreen(),
               ),
             ],
           ),
@@ -109,7 +133,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/messages',
-                builder: (_, _) => const MessagesScreen(),
+                builder: (_, _) => live
+                    ? const UpcomingMarketplaceScreen(
+                        title: 'Mensajes',
+                        description: 'Las conversaciones entre usuarios se incorporarán en la próxima fase.',
+                      )
+                    : const MessagesScreen(),
               ),
             ],
           ),
@@ -117,11 +146,23 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/profile',
-                builder: (_, _) => const ProfileScreen(),
+                builder: (_, _) => !live
+                    ? const ProfileScreen()
+                    : userId == null
+                    ? Scaffold(
+                        appBar: AppBar(title: const Text('Mi perfil')),
+                        body: const Padding(
+                          padding: EdgeInsets.all(20),
+                          child: AccountEntryCard(),
+                        ),
+                      )
+                    : AccountScreen(key: ValueKey(userId), userId: userId),
                 routes: [
                   GoRoute(
                     path: 'listings',
-                    builder: (_, _) => const MyListingsScreen(),
+                    builder: (_, _) => live
+                        ? const LiveOwnListingsScreen()
+                        : const MyListingsScreen(),
                   ),
                 ],
               ),
@@ -133,13 +174,36 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // que Atrás regresa a la pestaña y al desplazamiento que originaron la ruta.
       GoRoute(
         path: '/products/:id',
-        builder: (_, state) =>
-            ProductDetailScreen(productId: state.pathParameters['id']!),
+        builder: (_, state) => live
+            ? LiveListingDetailScreen(id: state.pathParameters['id']!)
+            : ProductDetailScreen(productId: state.pathParameters['id']!),
       ),
+      if (live)
+        GoRoute(
+          path: '/listings/:id',
+          builder: (_, state) => LiveListingDetailScreen(
+            key: ValueKey('detail-${state.pathParameters['id']}'),
+            id: state.pathParameters['id']!,
+          ),
+          routes: [
+            GoRoute(
+              path: 'edit',
+              builder: (_, state) => LivePublishScreen(
+                key: ValueKey('edit-${state.pathParameters['id']}'),
+                listingId: state.pathParameters['id']!,
+              ),
+            ),
+          ],
+        ),
       GoRoute(
         path: '/chat/:id',
-        builder: (_, state) =>
-            ChatScreen(productId: state.pathParameters['id']!),
+        builder: (_, state) => live
+            ? const UpcomingMarketplaceScreen(
+                title: 'Mensajes',
+                description:
+                    'El contacto entre usuarios todavía no está disponible.',
+              )
+            : ChatScreen(productId: state.pathParameters['id']!),
       ),
     ],
     errorBuilder: (context, state) => Scaffold(

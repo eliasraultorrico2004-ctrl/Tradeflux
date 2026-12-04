@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../application/account_providers.dart';
 import '../domain/account_repository.dart';
+import '../../listings/application/listing_providers.dart';
 
 /// Cada ruta tiene su propio formulario: la contraseña no se conserva al pasar
 /// de ingreso a registro. La recuperación solo admite una sesión autenticada.
@@ -108,6 +109,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     final available = ref.watch(accountRepositoryProvider).available;
+    final live = ref.watch(listingRepositoryProvider) != null;
     final connectionIssue = ref.watch(accountConnectionIssueProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Cuenta de Tradeflux')),
@@ -131,6 +133,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       Text(
                         _changing
                             ? 'Guardá una contraseña que solo conozcas vos.'
+                            : live
+                            ? 'Ingresá para publicar productos y gestionar tus anuncios.'
                             : 'Tu cuenta es real. El catálogo y los chats de esta versión siguen siendo ejemplos.',
                       ),
                       const SizedBox(height: 20),
@@ -273,8 +277,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       if (!_changing)
                         TextButton(
                           onPressed: _busy ? null : () => context.go('/home'),
-                          child: const Text(
-                            'Seguir explorando la demostración',
+                          child: Text(
+                            live
+                                ? 'Explorar productos'
+                                : 'Seguir explorando la demostración',
                           ),
                         ),
                     ],

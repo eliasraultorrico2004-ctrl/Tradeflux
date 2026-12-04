@@ -1,5 +1,7 @@
 # Fase 2 de cuentas y permisos
 
+Este documento describe el cierre de cuentas. La [fase 3](fase-3.md) reemplaza posteriormente las publicaciones de ejemplo por el catálogo y las fotografías persistentes en el modo conectado.
+
 Estado: fase 2 completada para el alcance de cuentas y perfiles privados en Android de desarrollo, el 2 de diciembre de 2026. El análisis y las 24 pruebas automatizadas pasaron, y los permisos de perfiles se verificaron en la base real. El usuario configuró la redirección de correo y confirmó el registro, la confirmación, el guardado del perfil, la conservación de sesión, el cierre y nuevo ingreso, y la recuperación con una contraseña nueva en el emulador.
 
 ## Qué cambió

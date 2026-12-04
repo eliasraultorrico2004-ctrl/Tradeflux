@@ -5,6 +5,9 @@ import 'app.dart';
 import 'core/config/backend_config.dart';
 import 'features/account/data/supabase_account_repository.dart';
 import 'features/account/domain/account_repository.dart';
+import 'features/listings/domain/listing_repository.dart';
+import 'features/listings/data/supabase_listing_repository.dart';
+import 'features/listings/data/listing_photo_picker.dart';
 
 /// Inicia Tradeflux. La configuración visual vive en [TradefluxApp] para poder
 /// probar las pantallas sin volver a ejecutar este punto de entrada.
@@ -12,6 +15,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   const config = BackendConfig.fromEnvironment();
   AccountRepository repository = const UnavailableAccountRepository();
+  ListingRepository? listingRepository;
+  bool lostPhotoSelection = false;
   if (config.isValid) {
     try {
       await sb.Supabase.initialize(
@@ -29,10 +34,21 @@ Future<void> main() async {
         ),
       );
       repository = SupabaseAccountRepository(sb.Supabase.instance.client);
+      listingRepository = SupabaseListingRepository(
+        sb.Supabase.instance.client,
+      );
+      lostPhotoSelection =
+          await SystemListingPhotoPicker.discardLostSelection();
     } catch (_) {
       // Un fallo al restaurar la configuración no bloquea el catálogo de
       // ejemplo. La cuenta queda inhabilitada y nunca se inventa una sesión.
     }
   }
-  runApp(TradefluxApp(accountRepository: repository));
+  runApp(
+    TradefluxApp(
+      accountRepository: repository,
+      listingRepository: listingRepository,
+      lostPhotoSelection: lostPhotoSelection,
+    ),
+  );
 }

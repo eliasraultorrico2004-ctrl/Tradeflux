@@ -4,9 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../application/account_providers.dart';
 import '../domain/account_repository.dart';
+import '../../listings/application/listing_providers.dart';
 
-/// Entrada a la cuenta real desde el perfil del prototipo. El perfil de ejemplo
-/// permanece identificado y nunca se utiliza como identidad autenticada.
+/// Entrada a la cuenta real desde Perfil. En el modo de demostración, la
+/// identidad de ejemplo permanece separada y no equivale a una sesión.
 class AccountEntryCard extends ConsumerWidget {
   const AccountEntryCard({super.key});
   @override
@@ -79,7 +80,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             ),
             const SizedBox(height: 12),
             const Text(
-              'Estos datos pertenecen a tu cuenta. Por ahora solo vos podés consultar este perfil; no se publican junto a los productos de ejemplo.',
+              'Estos datos pertenecen a tu cuenta. Por ahora solo vos podés consultar este perfil.',
             ),
             const SizedBox(height: 24),
             profile.when(
@@ -105,6 +106,12 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               ),
             ),
             const SizedBox(height: 24),
+            if (ref.watch(listingRepositoryProvider) != null)
+              OutlinedButton.icon(
+                onPressed: () => context.go('/profile/listings'),
+                icon: const Icon(Icons.inventory_2_outlined),
+                label: const Text('Mis publicaciones'),
+              ),
             OutlinedButton(
               onPressed: _signingOut
                   ? null
@@ -127,7 +134,11 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             ),
             TextButton(
               onPressed: () => context.go('/home'),
-              child: const Text('Volver al catálogo de ejemplo'),
+              child: Text(
+                ref.watch(listingRepositoryProvider) == null
+                    ? 'Volver al catálogo de ejemplo'
+                    : 'Volver al catálogo',
+              ),
             ),
           ],
         ),
