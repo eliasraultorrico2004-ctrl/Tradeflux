@@ -8,18 +8,22 @@ import 'features/account/domain/account_repository.dart';
 import 'features/listings/domain/listing_repository.dart';
 import 'features/listings/application/listing_providers.dart';
 import 'features/listings/data/listing_photo_picker.dart';
+import 'features/social/domain/social_repository.dart';
+import 'features/social/application/social_providers.dart';
 
 /// Configura el idioma y la identidad visual compartida de la aplicación.
 class TradefluxApp extends StatelessWidget {
   const TradefluxApp({
     this.accountRepository = const UnavailableAccountRepository(),
     this.listingRepository,
+    this.socialRepository,
     this.photoPicker,
     this.lostPhotoSelection = false,
     super.key,
   });
   final AccountRepository accountRepository;
   final ListingRepository? listingRepository;
+  final SocialRepository? socialRepository;
   final ListingPhotoPicker? photoPicker;
   final bool lostPhotoSelection;
 
@@ -28,6 +32,7 @@ class TradefluxApp extends StatelessWidget {
     overrides: [
       accountRepositoryProvider.overrideWithValue(accountRepository),
       listingRepositoryProvider.overrideWithValue(listingRepository),
+      socialRepositoryProvider.overrideWithValue(socialRepository),
       if (photoPicker != null)
         listingPhotoPickerProvider.overrideWithValue(photoPicker!),
       lostPhotoSelectionProvider.overrideWithValue(lostPhotoSelection),

@@ -12,6 +12,7 @@ Las categorías iniciales son tecnología, hogar, ropa y accesorios, deportes, l
 - [Fase 1 de navegación y prototipo](docs/fase-1.md): pantallas implementadas, recorridos de prueba y límites de la vista previa.
 - [Fase 2 de cuentas y permisos](docs/fase-2.md): completada; registro, ingreso, recuperación y perfiles privados verificados.
 - [Fase 3 de publicaciones y fotografías](docs/fase-3.md): catálogo real, creación y edición, fotos, pausas y anuncios vendidos.
+- [Fase 4 de favoritos y conversaciones](docs/fase-4.md): favoritos persistentes y chat privado, con validación entre dos cuentas pendiente.
 - [Instrucciones del proyecto](AGENTS.md): prioridad de comentarios explicativos en español y pautas para las siguientes fases.
 
 ## Tecnología
@@ -20,7 +21,7 @@ La aplicación utiliza Flutter, Dart y los componentes Material de la plantilla 
 
 En el modo conectado a Supabase, el catálogo muestra publicaciones reales activas y permite filtrar por título, categoría, ciudad y precio, con paginación. Una cuenta puede publicar con fotos de galería, editar, pausar, reactivar o declarar vendido un anuncio. Los borradores y las fotos de anuncios pausados o vendidos solo están disponibles para su titular. Los límites iniciales son tres fotos de hasta 5 MB cada una.
 
-La configuración de demostración conserva los seis productos ficticios y los recorridos locales de la fase 1. Esos datos no se mezclan con el catálogo real. En el modo conectado, Favoritos y Mensajes indican que sus funciones persistentes se incorporarán en la próxima fase. Las cuentas y el perfil privado de la fase 2 siguen funcionando; el usuario ya verificó registro, sesión y recuperación.
+La configuración de demostración conserva los seis productos ficticios y los recorridos locales de la fase 1. Esos datos no se mezclan con el catálogo real. En el modo conectado, los corazones guardan favoritos privados y Contactar al vendedor abre una conversación persistente entre comprador y vendedor, con actualizaciones en vivo. Las cuentas y el perfil privado de la fase 2 siguen funcionando; el usuario ya verificó registro, sesión y recuperación.
 
 ## Estructura del código
 
@@ -32,6 +33,7 @@ La configuración de demostración conserva los seis productos ficticios y los r
 - `lib/features/account/`: autenticación, validaciones y perfiles privados con Supabase; comentarios explicativos en español.
 - `lib/features/listings/domain/`, `data/` y `application/`: contratos, almacenamiento y estado de publicaciones reales.
 - `lib/features/listings/presentation/live_*`: catálogo real, fotos, formulario, detalle y gestión propia.
+- `lib/features/social/`: favoritos, conversaciones, mensajes y actualizaciones privadas por sesión.
 - `supabase/migrations/` y `supabase/tests/`: esquema aplicado y prueba transaccional de permisos.
 - `lib/features/catalog/domain/`: modelo de producto y categorías.
 - `lib/features/catalog/data/`: publicaciones de ejemplo.
@@ -84,11 +86,13 @@ flutter analyze
 flutter test
 ```
 
-El primer comando revisa errores y recomendaciones del analizador. Las 40 pruebas cubren el prototipo, cuentas, publicaciones, fotos, rutas protegidas, aislamiento entre titulares, reintentos y solicitudes de los adaptadores Supabase. Las pruebas interceptan la red y no envían correos ni suben archivos reales. Para reducir la carga de memoria se pueden ejecutar con `flutter test --concurrency=1`.
+El primer comando revisa errores y recomendaciones del analizador. Las 60 pruebas cubren el prototipo, cuentas, publicaciones, fotos, favoritos, chat, rutas protegidas, aislamiento entre titulares, reintentos y solicitudes de los adaptadores Supabase. Las pruebas interceptan la red y no envían correos ni mensajes reales. Para reducir la carga de memoria se pueden ejecutar con `flutter test --concurrency=1`.
 
 ### Estado de verificación
 
-El análisis de Dart y las 40 pruebas de las fases implementadas pasaron. El APK de la fase 3 se compiló e instaló con el límite de memoria actual de Gradle. Se verificaron selección y subida real de una imagen sintética, guardado, detalle, pausa y edición sin reactivar; la API de visitante ocultó el anuncio pausado y rechazó su fotografía. El anuncio técnico quedó pausado en Mis publicaciones. Para el emulador se utilizó `flutter build apk --debug --target-platform android-x64 --no-pub --dart-define-from-file=config/supabase.local.json`.
+El análisis de Dart y las 60 pruebas de las fases implementadas pasaron. El APK de la fase 4 se compiló e instaló con el límite de memoria actual de Gradle. En Android se comprobó que un favorito persiste después de reiniciar la app y que Mensajes conecta su actualización automática. Se retiró el favorito de prueba y el anuncio técnico quedó pausado. Falta verificar un intercambio de mensajes entre dos cuentas del titular. Para el emulador se utilizó `flutter build apk --debug --target-platform android-x64 --no-pub --dart-define-from-file=config/supabase.local.json`.
+
+La fase 3 ya había verificado selección y subida real de una imagen sintética, guardado, detalle, pausa y edición sin reactivar; la API de visitante ocultó el anuncio pausado y rechazó su fotografía.
 
 Se instaló y abrió Tradeflux en el emulador Android. Se comprobaron catálogo, detalle, las cinco pestañas, el formulario con teclado abierto, la conservación del borrador al cambiar de pestaña, el perfil, Mensajes y el estado vacío de Favoritos. Las miniaturas se adaptan al tamaño de su contenedor.
 

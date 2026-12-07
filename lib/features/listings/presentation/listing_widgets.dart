@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/money.dart';
 import '../application/listing_providers.dart';
 import '../domain/listing_repository.dart';
+import '../../social/application/social_providers.dart';
+import '../../social/presentation/social_widgets.dart';
 
 /// Descarga autorizada y estado recuperable: una foto dañada o una conexión
 /// caída no destruyen la tarjeta. El tamaño de decodificación limita la memoria.
@@ -34,7 +36,7 @@ class ListingPhotoView extends ConsumerWidget {
 }
 
 /// Tarjeta del catálogo real. No ofrece favoritos locales ni un chat ficticio.
-class ListingTile extends StatelessWidget {
+class ListingTile extends ConsumerWidget {
   const ListingTile({
     required this.listing,
     this.showStatus = false,
@@ -43,7 +45,7 @@ class ListingTile extends StatelessWidget {
   final Listing listing;
   final bool showStatus;
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context, WidgetRef ref) => Card(
     clipBehavior: Clip.antiAlias,
     child: InkWell(
       onTap: () => context.push('/listings/${listing.id}'),
@@ -81,6 +83,11 @@ class ListingTile extends StatelessWidget {
                 ],
               ),
             ),
+            if (ref.watch(socialRepositoryProvider) != null)
+              LiveFavoriteButton(
+                listingId: listing.id,
+                available: listing.status == ListingStatus.active,
+              ),
           ],
         ),
       ),

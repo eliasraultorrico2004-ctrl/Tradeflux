@@ -19,11 +19,18 @@ import '../features/listings/application/listing_providers.dart';
 import '../features/listings/presentation/live_catalog_screen.dart';
 import '../features/listings/presentation/live_publish_screen.dart';
 import '../features/listings/presentation/live_listing_screens.dart';
+import '../features/social/application/social_providers.dart';
+import '../features/social/presentation/live_favorites_screen.dart';
+import '../features/social/presentation/live_inbox_screen.dart';
+import '../features/social/presentation/live_chat_screen.dart';
+import 'pending_destination.dart';
 
 /// El router no observa el catálogo: debe conservarse cuando cambia un favorito,
 /// se guarda un producto o se envía un mensaje. Las pantallas observan sus datos.
 final appRouterProvider = Provider<GoRouter>((ref) {
   final live = ref.watch(listingRepositoryProvider) != null;
+  final social = ref.watch(socialRepositoryProvider) != null;
+  final pending = ref.watch(pendingDestinationProvider);
   // Solo un cambio de titular reconstruye los navegadores y sus formularios.
   // Renovar el token o cambiar de favorito conserva la navegación existente.
   final userId = ref.watch(
@@ -33,10 +40,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   ref.listen(accountSessionProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
   final router = GoRouter(
-    initialLocation: live || userId == null ? '/home' : '/account',
+    initialLocation: userId != null
+        ? (pending.take() ?? (live ? '/home' : '/account'))
+        : '/home',
     refreshListenable: refresh,
     redirect: (_, state) {
       final session = ref.read(accountSessionProvider);
+      // El router anterior no debe competir con el nuevo al cambiar de titular.
+      if (session?.userId != userId) return null;
       final path = state.uri.path;
       // El cliente mejora la navegación, pero los permisos reales se imponen
       // también con RLS. Escribir /account a mano nunca elude esta comprobación.
@@ -52,8 +63,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           session == null &&
           (path == '/publish' ||
               path == '/profile/listings' ||
+              (social &&
+                  (path == '/favorites' ||
+                      path == '/messages' ||
+                      path.startsWith('/conversations/'))) ||
               (path.startsWith('/listings/') && path.endsWith('/edit')))) {
+        pending.remember(path);
         return '/auth/login';
+      }
+      if (session == null && path.startsWith('/auth/')) {
+        pending.remember(state.uri.queryParameters['next']);
+      } else if (session == null) {
+        pending.clear();
       }
       if (session != null &&
           path.startsWith('/auth/') &&
@@ -111,7 +132,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/favorites',
-                builder: (_, _) => live
+                builder: (_, _) => social && userId != null
+                    ? LiveFavoritesScreen(key: ValueKey(userId), userId: userId)
+                    : live
                     ? const UpcomingMarketplaceScreen(
                         title: 'Favoritos',
                         description: 'Los favoritos de tu cuenta se incorporarán en la próxima fase.',
@@ -133,7 +156,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/messages',
-                builder: (_, _) => live
+                builder: (_, _) => social && userId != null
+                    ? LiveInboxScreen(key: ValueKey(userId), userId: userId)
+                    : live
                     ? const UpcomingMarketplaceScreen(
                         title: 'Mensajes',
                         description: 'Las conversaciones entre usuarios se incorporarán en la próxima fase.',
@@ -198,13 +223,23 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/chat/:id',
         builder: (_, state) => live
-            ? const UpcomingMarketplaceScreen(
+            ? UpcomingMarketplaceScreen(
                 title: 'Mensajes',
-                description:
-                    'El contacto entre usuarios todavía no está disponible.',
+                description: social
+                    ? 'Abrí tu conversación desde Mensajes.'
+                    : 'El contacto entre usuarios todavía no está disponible.',
               )
             : ChatScreen(productId: state.pathParameters['id']!),
       ),
+      if (social)
+        GoRoute(
+          path: '/conversations/:id',
+          builder: (_, state) => LiveChatScreen(
+            key: ValueKey('$userId-${state.pathParameters['id']}'),
+            userId: userId ?? '',
+            id: state.pathParameters['id']!,
+          ),
+        ),
     ],
     errorBuilder: (context, state) => Scaffold(
       appBar: AppBar(title: const Text('Página no disponible')),

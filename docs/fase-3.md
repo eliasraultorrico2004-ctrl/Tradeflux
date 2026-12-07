@@ -1,5 +1,7 @@
 # Fase 3 de publicaciones reales y fotografías
 
+Este documento registra el alcance de publicaciones. La [fase 4](fase-4.md) incorpora posteriormente favoritos persistentes y conversaciones privadas al modo conectado.
+
 Estado: implementación conectada a Supabase y verificada técnicamente el 4 de diciembre de 2026. El análisis pasó, las 40 pruebas automatizadas pasaron y se comprobó en Android la selección de una imagen, su subida real, el guardado, el detalle, la pausa y la edición sin reactivar. Falta la revisión del titular con un producto propio. No representa todavía una beta con favoritos y chat reales.
 
 ## Alcance implementado

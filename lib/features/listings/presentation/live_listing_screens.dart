@@ -7,6 +7,8 @@ import '../../account/application/account_providers.dart';
 import '../application/listing_providers.dart';
 import '../domain/listing_repository.dart';
 import 'listing_widgets.dart';
+import '../../social/application/social_providers.dart';
+import '../../social/presentation/social_widgets.dart';
 
 /// Lista privada de las últimas 100 publicaciones, incluidos borradores que
 /// permiten recuperar una subida interrumpida sin exponerlos al visitante.
@@ -71,6 +73,34 @@ class _LiveListingDetailScreenState
     extends ConsumerState<LiveListingDetailScreen> {
   bool _busy = false;
   Object? _error;
+  Future<void> _contact() async {
+    if (_busy) return;
+    final userId = ref.read(accountSessionProvider)?.userId;
+    if (userId == null) {
+      context.push(
+        '/auth/login?next=${Uri.encodeComponent('/listings/${widget.id}')}',
+      );
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final conversationId = await ref
+          .read(socialRepositoryProvider)!
+          .contact(widget.id);
+      if (mounted) {
+        ref.invalidate(inboxProvider(userId));
+        context.push('/conversations/$conversationId');
+      }
+    } catch (error) {
+      if (mounted) setState(() => _error = ListingFailure(socialError(error)));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _change(ListingStatus status) async {
     if (_busy) return;
     if (status == ListingStatus.sold) {
@@ -116,7 +146,17 @@ class _LiveListingDetailScreenState
     final detail = ref.watch(listingDetailProvider(widget.id));
     final userId = ref.watch(accountSessionProvider)?.userId;
     return Scaffold(
-      appBar: AppBar(title: const Text('Detalle del producto')),
+      appBar: AppBar(
+        title: const Text('Detalle del producto'),
+        actions: [
+          if (ref.watch(socialRepositoryProvider) != null &&
+              detail.asData?.value != null)
+            LiveFavoriteButton(
+              listingId: widget.id,
+              available: detail.asData!.value!.status == ListingStatus.active,
+            ),
+        ],
+      ),
       body: detail.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => ListingErrorView(
@@ -201,7 +241,16 @@ class _LiveListingDetailScreenState
                     child: const Text('Marcar como vendido'),
                   ),
               ],
-              if (!own)
+              if (!own &&
+                  ref.watch(socialRepositoryProvider) != null &&
+                  listing.status == ListingStatus.active)
+                FilledButton.icon(
+                  key: const ValueKey('contact-seller'),
+                  onPressed: _busy ? null : _contact,
+                  icon: const Icon(Icons.chat_bubble_outline),
+                  label: const Text('Contactar al vendedor'),
+                ),
+              if (!own && ref.watch(socialRepositoryProvider) == null)
                 const Text(
                   'El contacto entre comprador y vendedor estará disponible al incorporar los mensajes reales.',
                 ),

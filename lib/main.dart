@@ -8,6 +8,8 @@ import 'features/account/domain/account_repository.dart';
 import 'features/listings/domain/listing_repository.dart';
 import 'features/listings/data/supabase_listing_repository.dart';
 import 'features/listings/data/listing_photo_picker.dart';
+import 'features/social/domain/social_repository.dart';
+import 'features/social/data/supabase_social_repository.dart';
 
 /// Inicia Tradeflux. La configuración visual vive en [TradefluxApp] para poder
 /// probar las pantallas sin volver a ejecutar este punto de entrada.
@@ -16,6 +18,7 @@ Future<void> main() async {
   const config = BackendConfig.fromEnvironment();
   AccountRepository repository = const UnavailableAccountRepository();
   ListingRepository? listingRepository;
+  SocialRepository? socialRepository;
   bool lostPhotoSelection = false;
   if (config.isValid) {
     try {
@@ -37,6 +40,7 @@ Future<void> main() async {
       listingRepository = SupabaseListingRepository(
         sb.Supabase.instance.client,
       );
+      socialRepository = SupabaseSocialRepository(sb.Supabase.instance.client);
       lostPhotoSelection =
           await SystemListingPhotoPicker.discardLostSelection();
     } catch (_) {
@@ -48,6 +52,7 @@ Future<void> main() async {
     TradefluxApp(
       accountRepository: repository,
       listingRepository: listingRepository,
+      socialRepository: socialRepository,
       lostPhotoSelection: lostPhotoSelection,
     ),
   );
